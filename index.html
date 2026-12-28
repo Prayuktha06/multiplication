@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiplication of Two Numbers</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-wrapper">
+        <section class="card">
+            <header class="card-header">
+                <p class="subtitle">Three-Tier Client–Server Architecture</p>
+                <h1>Multiplication of Two Numbers</h1>
+            </header>
+
+            <form method="POST" action="/" id="multiply-form" class="calc-form">
+                <div class="field-group">
+                    <label for="num1">First Number</label>
+                    <input
+                        type="number"
+                        id="num1"
+                        name="num1"
+                        step="1"
+                        placeholder="Enter first integer (e.g. 10)"
+                        value="{{ num1 if num1 is not none else '' }}"
+                        required
+                    >
+                </div>
+
+                <div class="operator-badge" aria-hidden="true">&times;</div>
+
+                <div class="field-group">
+                    <label for="num2">Second Number</label>
+                    <input
+                        type="number"
+                        id="num2"
+                        name="num2"
+                        step="1"
+                        placeholder="Enter second integer (e.g. 5)"
+                        value="{{ num2 if num2 is not none else '' }}"
+                        required
+                    >
+                </div>
+
+                <div class="button-row">
+                    <button type="submit" class="btn btn-primary">Multiply</button>
+                    <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+
+            {% if error %}
+            <div class="alert alert-error" id="error-box" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <section class="result-box" id="result-section" aria-live="polite">
+                <h2>Result</h2>
+                {% if result is not none %}
+                <p class="result-expression">{{ num1 }} &times; {{ num2 }} = <span class="result-value">{{ result }}</span></p>
+                <div class="result-details">
+                    <span>First Number: <strong>{{ num1 }}</strong></span>
+                    <span>Second Number: <strong>{{ num2 }}</strong></span>
+                    <span>Result: <strong>{{ result }}</strong></span>
+                </div>
+                {% else %}
+                <p class="result-placeholder">Enter two numbers and click <strong>Multiply</strong> to see the result.</p>
+                {% endif %}
+            </section>
+
+            {% if db_warning %}
+            <div class="alert alert-warning" role="alert">
+                {{ db_warning }}
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="card history-card">
+            <div class="history-header">
+                <h2>Stored Database Records</h2>
+                <span class="table-badge">calculator_db.multiplication</span>
+            </div>
+
+            {% if records %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>num1</th>
+                            <th>num2</th>
+                            <th>result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in records %}
+                        <tr>
+                            <td>{{ row.id }}</td>
+                            <td>{{ row.num1 }}</td>
+                            <td>{{ row.num2 }}</td>
+                            <td class="result-cell">{{ row.result }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-history">No records stored yet. Perform a multiplication to save it to MySQL.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        const clearBtn = document.getElementById("clear-btn");
+        const num1Input = document.getElementById("num1");
+        const num2Input = document.getElementById("num2");
+        const resultSection = document.getElementById("result-section");
+        const errorBox = document.getElementById("error-box");
+
+        clearBtn.addEventListener("click", () => {
+            num1Input.value = "";
+            num2Input.value = "";
+            if (errorBox) {
+                errorBox.remove();
+            }
+            resultSection.innerHTML = '<h2>Result</h2><p class="result-placeholder">Enter two numbers and click <strong>Multiply</strong> to see the result.</p>';
+            num1Input.focus();
+        });
+    </script>
+</body>
+</html>
